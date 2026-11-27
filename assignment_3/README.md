@@ -6,8 +6,10 @@ This Python program demonstrates direct integration with OpenAI's Chat Completio
 - **Prompt Templates**: Reusable prompt structures with different use cases
 - **Token Economics**: Automated token counting and usage tracking
 - **Cost Analysis**: Real-time calculation of API call costs based on model pricing
-- **Streaming Responses**: Optional streaming for real-time output
-- **Error Handling**: Comprehensive error management and retry logic
+- **API Key Validation**: Checks the key and selected model before prompting
+- **Interactive Use Cases**: Custom prompts, code review, summarization, Q&A, and creative writing
+- **Output Limit**: Configurable maximum generated tokens per request
+- **Error Handling**: Reports authentication, model access, rate-limit, and API errors
 
 ## Setup
 
@@ -22,32 +24,29 @@ if (-not (Test-Path .\assignment_3\.env)) { Copy-Item .\assignment_3\.env.exampl
 
 ## Configuration
 
-The `.env.example` file contains a template for required environment variables:
+Copy `.env.example` to `.env` and set the following values:
 
 ```
-OPENAI_API_KEY=your-api-key-here
-OPENAI_MODEL=gpt-4o-mini
+OPENAI_API_KEY=your-api-key
+OPENAI_MODEL=gpt-6-luna
+MAX_OUTPUT_TOKENS=1024
 ```
 
-### API Key Setup
+`MAX_OUTPUT_TOKENS` must be a positive integer. The default is 1024 generated tokens per request; the configured value cannot exceed the selected model's maximum (128,000 for GPT-6 Luna).
 
-1. Register for an OpenAI account at https://platform.openai.com
-2. Navigate to API keys at https://platform.openai.com/api-keys
-3. Create a new secret key and copy it
-4. Add your key to `assignment_3\.env` by replacing the placeholder value
+The program validates the API key by checking access to the configured model before it asks for a prompt. This check does not create a completion.
 
-**Important**: Keep `.env` private. The `.env` and `.venv` files are ignored by Git, so do not commit your API key.
+**Important**: Keep `.env` private. `.env` and `.venv` are ignored by Git. Never put a real key in `.env.example` or commit it.
 
-### Model Selection
+### Model and pricing
 
-The script supports multiple OpenAI models with different pricing:
+The default model is `gpt-6-luna`. The script calculates cost from the API-reported input and output token counts. Rates below are USD per 1 million tokens:
 
-- `gpt-4o`: Most capable model (1.5¢ input / 6¢ output per 1K tokens)
-- `gpt-4o-mini`: Cost-effective, faster (0.15¢ input / 0.6¢ output per 1K tokens)
-- `gpt-4-turbo`: High performance (1¢ input / 3¢ output per 1K tokens)
-- `gpt-3.5-turbo`: Legacy, lower cost (0.5¢ input / 1.5¢ output per 1K tokens)
+- `gpt-6-luna`: $0.10 input, $0.01 cached input, $0.50 output
+- `gpt-4o`: $2.50 input, $1.25 cached input, $10.00 output
+- `gpt-4o-mini`: $0.15 input, $0.075 cached input, $0.60 output
 
-Update the `OPENAI_MODEL` variable in `.env` to switch models.
+Pricing source: [GPT-6 Luna](https://developers.openai.com/api/docs/models/gpt-6-luna), [GPT-4o](https://developers.openai.com/api/docs/models/gpt-4o), and [GPT-4o mini](https://developers.openai.com/api/docs/models/gpt-4o-mini). Update `OPENAI_MODEL` in `.env` to switch between models with configured pricing.
 
 ## Running the Program
 
@@ -63,24 +62,23 @@ python .\assignment_3\assignment_3.py
 ## Features
 
 ### Token Counting
-- Estimates tokens using `tiktoken` library
-- Counts prompt tokens and completion tokens separately
-- Tracks cumulative token usage
+- Reports actual input, cached input, output, and total tokens returned by the API
+- Tracks cumulative token usage for the current run
 
 ### Cost Calculation
-- Real-time cost computation based on model pricing
-- Separate input and output token costs
-- Total API call cost and running total
+- Calculates input and output costs separately using the configured model rates
+- Includes cached-input pricing when the API reports cached tokens
+- Applies GPT-6 Luna long-context pricing for prompts over 272,000 input tokens
+- Prints per-request and session totals
 
 ### Prompt Templates
+- **Custom Prompt**: Enter any prompt
 - **Code Review**: Analyze Python code for best practices
 - **Content Summarization**: Summarize articles or documents
 - **Question Answering**: Answer questions based on context
 - **Creative Writing**: Generate creative content with specific style
 
-### Response Options
-- **Standard**: Full response after completion
-- **Streaming**: Real-time token streaming for immediate feedback
+For multi-line prompts or text, type `END` on a line by itself to submit.
 
 ## Example Output
 
@@ -88,8 +86,8 @@ python .\assignment_3\assignment_3.py
 Chat Completion API - Token & Cost Analysis
 ============================================
 
-Model: gpt-4o-mini
-Temperature: 0.7
+Model: gpt-6-luna
+Maximum output tokens: 1,024
 
 Prompt Template: Code Review
 System: You are an expert Python code reviewer...
@@ -100,15 +98,16 @@ Response:
 [AI response content]
 
 Token Usage:
-  Prompt tokens: 142
-  Completion tokens: 287
+  Input tokens: 142
+  Output tokens: 287
   Total tokens: 429
 
 Cost Analysis:
-  Input cost: $0.0002 (142 tokens × 0.0015¢)
-  Output cost: $0.0017 (287 tokens × 0.6¢)
-  Total cost: $0.0019
-  Running total: $0.0045
+  Input cost (total): $0.00001420
+  Cached input part: $0.00000000
+  Output cost: $0.00014350
+  Total this request: $0.00015770
+  Session total: $0.00015770
 ```
 
 ## Troubleshooting
@@ -148,5 +147,5 @@ By completing this assignment, you will understand:
 - How to make direct API calls to generative AI services
 - Token-based pricing models and cost optimization
 - System instructions and prompt engineering
-- API error handling and retry strategies
+- API key and API error handling
 - Real-time monitoring of AI service usage
