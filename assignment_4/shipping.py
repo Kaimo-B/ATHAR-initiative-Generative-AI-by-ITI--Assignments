@@ -3,7 +3,7 @@
 import argparse
 import csv
 import sys
-from decimal import Decimal, InvalidOperation, ROUND_CEILING
+from decimal import Decimal, InvalidOperation, ROUND_CEILING, localcontext
 from pathlib import Path
 
 
@@ -39,8 +39,12 @@ def calculate_shipping(
     if order_total >= Decimal("1500.00"):
         return Decimal("0.00")
 
-    extra_kg = max(Decimal(0), weight_kg.to_integral_value(rounding=ROUND_CEILING) - 2)
-    return base_fee + extra_kg * Decimal("10.00")
+    with localcontext() as context:
+        context.prec = max(context.prec, weight_kg.adjusted() + 4)
+        extra_kg = max(
+            Decimal(0), weight_kg.to_integral_value(rounding=ROUND_CEILING) - 2
+        )
+        return base_fee + extra_kg * Decimal("10.00")
 
 
 def _decimal_field(value: str | None, error_code: str) -> Decimal:
@@ -55,9 +59,11 @@ def process_orders(path: Path) -> int:
     errors = False
     try:
         with path.open(encoding="utf-8-sig", newline="") as file:
-            reader = csv.DictReader(file)
+            reader = csv.DictReader(file, strict=True)
             if reader.fieldnames is None or not REQUIRED_FIELDS.issubset(reader.fieldnames):
                 raise ValueError("CSV is missing required headers.")
+            if len(reader.fieldnames) != len(set(reader.fieldnames)):
+                raise ValueError("CSV contains duplicate headers.")
             for row in reader:
                 order_id = row["order_id"] or "[missing order_id]"
                 try:

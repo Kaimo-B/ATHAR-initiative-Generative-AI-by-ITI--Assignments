@@ -122,6 +122,43 @@ class ShippingChecks(unittest.TestCase):
                     self.assertEqual(result.returncode, 1)
                     self.assertIn("Error:", result.stderr)
 
+    def test_large_weight_does_not_lose_money_precision(self):
+        fee = self.shipping.calculate_shipping(
+            "Cairo", Decimal("10000000000000000000000000001"), Decimal("100")
+        )
+        self.assertEqual(fee, Decimal("100000000000000000000000000040.00"))
+
+    def test_duplicate_csv_headers_are_rejected(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "orders.csv"
+            path.write_text(
+                "order_id,customer,governorate,weight_kg,weight_kg,order_total_egp\n"
+                "1,Ahmed,Cairo,2.01,2.0,100\n",
+                encoding="utf-8",
+            )
+            result = subprocess.run(
+                [sys.executable, str(HERE / "shipping.py"), str(path)],
+                capture_output=True, text=True, encoding="utf-8",
+            )
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("duplicate headers", result.stderr)
+        self.assertEqual(result.stdout, "")
+
+    def test_malformed_quoted_csv_is_reported_as_file_error(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "orders.csv"
+            path.write_text(
+                "order_id,customer,governorate,weight_kg,order_total_egp\n"
+                '1,"Mariam,Cairo,1,100\n',
+                encoding="utf-8",
+            )
+            result = subprocess.run(
+                [sys.executable, str(HERE / "shipping.py"), str(path)],
+                capture_output=True, text=True, encoding="utf-8",
+            )
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("Error:", result.stderr)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
