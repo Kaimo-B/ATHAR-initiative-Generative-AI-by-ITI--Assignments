@@ -14,6 +14,7 @@ every prompt as required by the task.
 | Selected `A` in the module-choice form | Form response, not an inline/Ask/Plan prompt | Selected the shipping fee calculator. |
 | Approved regression-check additions in the confirmation form | Form response, not an inline/Ask/Plan prompt | Three checks were added after the initial calculator commit. |
 | `generate the data for me , make it like i am living in egypt` | Copilot SDK conversation; model not visible | Updated the synthetic dataset generator with Egyptian-style names and EGP order totals. |
+| `generate it for me` | Form response to a request for the user's own specification; model not visible | The existing specification was already Copilot-drafted; it cannot be represented as independently written. |
 
 No separate inline suggestion or Ask/Plan session has been recorded here. Do
 not add one unless it actually occurred; if you use one, record the exact
