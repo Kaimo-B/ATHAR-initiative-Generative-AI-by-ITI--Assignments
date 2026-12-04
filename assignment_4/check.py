@@ -159,6 +159,46 @@ class ShippingChecks(unittest.TestCase):
         self.assertEqual(result.returncode, 1)
         self.assertIn("Error:", result.stderr)
 
+    def _run_csv(self, text):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "orders.csv"
+            path.write_text(text, encoding="utf-8")
+            return subprocess.run(
+                [sys.executable, str(HERE / "shipping.py"), str(path)],
+                capture_output=True, text=True, encoding="utf-8",
+            )
+
+    def test_overflowing_weight_is_a_row_error_not_a_crash(self):
+        with self.assertRaisesRegex(ValueError, "INVALID_WEIGHT"):
+            self.shipping.calculate_shipping(
+                "Cairo", Decimal("1E+1000000"), Decimal("100")
+            )
+        result = self._run_csv(
+            ",".join(FIELDS) + "\n"
+            "1,A,Cairo,1E+1000000,100\n"
+            "2,B,Giza,1,100\n"
+        )
+        self.assertEqual(result.returncode, 1)
+        self.assertEqual(
+            result.stdout.splitlines(),
+            ["1: ERROR INVALID_WEIGHT", "2: 50.00 EGP"],
+        )
+        self.assertNotIn("Traceback", result.stderr)
+
+    def test_file_error_after_valid_rows_prints_no_results(self):
+        result = self._run_csv(
+            ",".join(FIELDS) + "\n"
+            "1,A,Cairo,1,100\n"
+            '2,"B,Cairo,1,100\n'
+        )
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("Error:", result.stderr)
+        self.assertEqual(result.stdout, "")
+
+    def test_command_checks_governorate_before_weight(self):
+        result = self._run_csv(",".join(FIELDS) + "\n1,A,Atlantis,abc,100\n")
+        self.assertEqual(result.stdout.splitlines(), ["1: ERROR UNKNOWN_GOVERNORATE"])
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
