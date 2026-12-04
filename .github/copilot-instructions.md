@@ -1,0 +1,6 @@
+- Use Python 3.11+ and the standard library only.
+- Run the module: `python assignment_4/shipping.py assignment_4/orders.csv`.
+- Run the checks: `python assignment_4/check.py`.
+- Represent money with `decimal.Decimal`.
+- Read data files as UTF-8 (accept a UTF-8 BOM).
+- Ask before changing `assignment_4/SPEC.md` or `assignment_4/check.py`.

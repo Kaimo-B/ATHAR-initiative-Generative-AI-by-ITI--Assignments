@@ -1,0 +1,25 @@
+order_id,customer,governorate,weight_kg,order_total_egp
+ORD001,Ahmed,Cairo,2.0,300.00
+ORD002,سارة,Giza,2.01,300.00
+ORD003,Mariam,Alexandria,2.0,1500.00
+ORD004,عمر,  gIzA  ,1,200.00
+ORD005,Nadia,Atlantis,1,200.00
+ORD006,ليلى,Cairo,0,200.00
+ORD007,Omar,Giza,3.01,300.00
+ORD008,نور,Cairo,1,1499.99
+ORD009,خالد,Red Sea,0.5,1499.99
+ORD010,Salma,Dakahlia,1.25,100.00
+ORD011,Lina,Dakahlia,2.0,499.99
+ORD012,Lina,Luxor,0.5,1499.99
+ORD013,خالد,Alexandria,4.01,1499.99
+ORD014,Youssef,Sohag,4.01,100.00
+ORD015,آدم,Matrouh,4.01,1500.00
+ORD016,Youssef,Cairo,4.01,1499.99
+ORD017,مريم,Gharbia,2.5,100.00
+ORD018,Lina,Dakahlia,0.5,100.00
+ORD019,مريم,Dakahlia,2.5,499.99
+ORD020,Lina,Beheira,1.25,100.00
+ORD021,خالد,Alexandria,0.5,1500.00
+ORD022,Youssef,Beheira,2.5,1499.99
+ORD023,Lina,Red Sea,1.25,100.00
+ORD024,خالد,Beheira,2.0,499.99
