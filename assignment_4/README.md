@@ -14,6 +14,8 @@ py -3.14 .\assignment_4\check.py
 
 Replace `py -3.14` with another Python 3.11+ interpreter if needed. The data
 generator overwrites `orders.csv` with the same 24 synthetic rows each run.
+It uses fictional Egyptian-style first names and governorates; `Atlantis` is
+deliberately included as an invalid governorate.
 The sample deliberately contains an unknown governorate and a zero weight, so
 the shipping command prints two errors and exits with code 1. This is expected:
 it continues processing all the other rows. For an all-valid file, it exits 0.

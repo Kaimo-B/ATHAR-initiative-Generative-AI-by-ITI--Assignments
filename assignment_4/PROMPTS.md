@@ -13,6 +13,7 @@ every prompt as required by the task.
 | `this is should be the task`, followed by the full Week 4 task text | Copilot SDK conversation; model not visible | The shipping calculator was built in stages. Copy the full prompt here if required by the mentor. |
 | Selected `A` in the module-choice form | Form response, not an inline/Ask/Plan prompt | Selected the shipping fee calculator. |
 | Approved regression-check additions in the confirmation form | Form response, not an inline/Ask/Plan prompt | Three checks were added after the initial calculator commit. |
+| `generate the data for me , make it like i am living in egypt` | Copilot SDK conversation; model not visible | Updated the synthetic dataset generator with Egyptian-style names and EGP order totals. |
 
 No separate inline suggestion or Ask/Plan session has been recorded here. Do
 not add one unless it actually occurred; if you use one, record the exact

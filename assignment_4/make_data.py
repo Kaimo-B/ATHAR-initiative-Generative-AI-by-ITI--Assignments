@@ -16,12 +16,15 @@ def main() -> None:
         ("ORD002", "سارة", "Giza", "2.01", "300.00"),
         ("ORD003", "Mariam", "Alexandria", "2.0", "1500.00"),
         ("ORD004", "عمر", "  gIzA  ", "1", "200.00"),
-        ("ORD005", "Nadia", "Atlantis", "1", "200.00"),
-        ("ORD006", "ليلى", "Cairo", "0", "200.00"),
-        ("ORD007", "Omar", "Giza", "3.01", "300.00"),
+        ("ORD005", "Nour", "Atlantis", "1", "200.00"),
+        ("ORD006", "فاطمة", "Cairo", "0", "200.00"),
+        ("ORD007", "Mahmoud", "Giza", "3.01", "300.00"),
         ("ORD008", "نور", "Cairo", "1", "1499.99"),
     ]
-    names = ("Salma", "Youssef", "مريم", "آدم", "Lina", "خالد")
+    names = (
+        "Salma", "Youssef", "Mohamed", "Mona", "Hassan", "Aya",
+        "مريم", "آدم", "خالد", "عبدالله", "منة", "ياسمين",
+    )
     governorates = (
         "Cairo", "Giza", "Alexandria", "Qalyubia", "Sharqia", "Gharbia",
         "Dakahlia", "Beheira", "Monufia", "Aswan", "Luxor", "Qena",
@@ -34,7 +37,9 @@ def main() -> None:
                 random_generator.choice(names),
                 random_generator.choice(governorates),
                 random_generator.choice(("0.5", "1.25", "2.0", "2.5", "4.01")),
-                random_generator.choice(("100.00", "499.99", "1499.99", "1500.00")),
+                random_generator.choice(
+                    ("250.00", "499.99", "799.00", "1499.99", "1500.00", "1950.00")
+                ),
             )
         )
     with OUTPUT.open("w", encoding="utf-8", newline="") as file:
